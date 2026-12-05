@@ -4,6 +4,33 @@
 
 This table is the **source of truth for status**. Detail for each finding lives in [`findings/`](./findings/) by severity. IDs are stable and never reused (see [`methodology.md`](./methodology.md) §5–6). Status: `open` · `in-progress` · `fixed` · `accepted-risk` · `false-positive` · `wont-fix`.
 
+> **Saturday Solver 2026-12-05 — status-only run (no fixes shipped; no open critical/high/medium exist).**
+> Freshest review source: `origin/security/weekly-review-2026-11-19` (still the newest weekly-review branch
+> this run — no 2026-11-27 / 2026-12-04 review branch was cut). Selected against the `open`/`in-progress` ×
+> critical/high/medium threshold and **verified every candidate against the actual current `dev` tree**
+> (HEAD `e108f64`), not the bare tracker IDs. `dev` is byte-identical to the 2026-11-28 verification point
+> (no commits landed since), so no new code to review. Result: **zero open/in-progress critical/high/medium
+> vulnerabilities remain on `dev`** — no fix PRs shipped. Independently reconfirmed in `dev` source this run:
+> - **Guard.mjs cluster** — all merged and effective: **SEC-097** (high) `inspectSegment` dispatches on
+>   `path.basename(cmd)` (`guard.mjs:327,334`); **SEC-098** (med) `--no-v…` prefix family denied
+>   (`guard.mjs:139`); **SEC-099** (med) `core.hooksPath` denied via `-c` / `--config-env` / `GIT_CONFIG_*`
+>   (`guard.mjs:96-107`); **SEC-100** (med) `into` in the read-only write-keyword alternation (`guard.mjs:424`).
+> - **SEC-094** (high) `manifest["project_slug"] = slug` operator-slug pin present (`scan.py:1132`);
+>   **SEC-071** (high) `_safe_slug` + `json.dumps` slug emission present (`scan.py:90,494-498`);
+>   **SEC-095 / SEC-070** (med) public read limiters present.
+> - **SEC-096** (low, open) reconfirmed present (`scan.py:393` — model-returned `destination_email` used
+>   unvalidated as booking `owner_notification_email`). Only net-new open finding from the 2026-11-19 review;
+>   **low** severity, operator- + `--provision`-gated, so **below this routine's C/H/M fix threshold** — left
+>   for a human / future run.
+> - **⚠ Needs a human (unchanged):** **SEC-039** (`needs-decision`, credentialed CORS reflects any
+>   `*.vercel.app`) — not auto-fixed by policy; and the long-standing **tracker reconciliation** (this dev
+>   tracker header is still `2026-06-20` and lacks the `SEC-096…100` rows that live on the unmerged
+>   `weekly-review-*` branches; last week's PR #103 status note is likewise still unmerged). Trust the per-row
+>   `file:line` + status, not the header count. **Remaining genuinely-open work is all low/info** (below the
+>   C/H/M threshold): SEC-015, SEC-016, SEC-024(remnant), SEC-027, SEC-029, SEC-040, SEC-046, SEC-047,
+>   SEC-048, SEC-051, SEC-055, SEC-060, SEC-061, SEC-062, SEC-065, SEC-066, SEC-067, SEC-068, SEC-096. None
+>   was modified this run.
+
 > **Note 2026-08-26 — Feature removals.** The auto-fix pipeline (issues API + Slack S1/S1.5 +
 > Solver Agent + `solver-agent.yml`) and the lead scraper (`scraper/` + `admin_scrape_jobs`) were
 > deleted entirely. This obsoletes **SEC-005, SEC-006, SEC-008, SEC-017, SEC-036, SEC-037,
