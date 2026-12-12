@@ -5,6 +5,16 @@ changed* over time, independent of the per-finding tracker.
 
 ---
 
+## 2026-12-12 — Saturday Solver: status-only run (no fixes shipped)
+
+- **Selection:** `open`/`in-progress` × critical/high/medium from `FINDINGS.md`. **Result: none.** Every C/H/M row in both the dev tracker and the freshest review branch is `fixed` or `obsolete`.
+- **Freshest review source:** `origin/security/weekly-review-2026-11-19` — unchanged; **no 11-27 / 12-04 / 12-11 weekly-review branch was cut**, so no un-reviewed code surface this cycle.
+- **Code state:** `dev` HEAD `e108f64` (2026-11-24) is byte-identical to the 2026-11-28 / 2026-12-05 verification points — no commits since. No new code to review.
+- **Independent reconfirmation in `dev` source (not bare tracker IDs):** guard.mjs cluster SEC-097 (`path.basename` dispatch, `guard.mjs:327,334`), SEC-098, SEC-099, SEC-100 (`into` at `guard.mjs:424`) all merged & effective; SEC-094 operator-slug pin (`scan.py:1132`), SEC-071 `_safe_slug`+`json.dumps`, SEC-070/SEC-095 public read limiters all present.
+- **Left for a human (unchanged):** SEC-039 (`needs-decision`, credentialed `*.vercel.app` CORS — policy says do not auto-fix); the long-standing tracker reconciliation (dev header still `2026-06-20`; SEC-096 row + 11-19 review header + 11-28/12-05 status notes live only on unmerged branches; the 2026-11-28/12-05 status PRs remain unmerged). SEC-096 (low, open) is below the C/H/M fix threshold.
+- **Process note for a human:** the upstream Friday automated review has not produced a branch for three consecutive weeks (11-27, 12-04, 12-11). Benign if it only branches on net-new findings; worth confirming the Friday review job still runs.
+- **No DB migration, no Supabase/Vercel config change, no prod promotion. Nothing auto-merged** (status docs only → left as an open PR for the record).
+
 ## 2026-06-20 — Weekly full review (multi-agent, 14 dimensions)
 
 - **Method:** ultra-effort Workflow — one finder agent per dimension → independent adversarial verification (default false-positive) → synthesis/reconciliation against `FINDINGS.md`. **43 agents**; 28 candidates, **26 survived verification, 2 dismissed**.
