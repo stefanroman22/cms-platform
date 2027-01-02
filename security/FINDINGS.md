@@ -4,6 +4,38 @@
 
 This table is the **source of truth for status**. Detail for each finding lives in [`findings/`](./findings/) by severity. IDs are stable and never reused (see [`methodology.md`](./methodology.md) §5–6). Status: `open` · `in-progress` · `fixed` · `accepted-risk` · `false-positive` · `wont-fix`.
 
+> **Saturday Solver 2027-01-02 — status-only run (no fixes shipped; no open critical/high/medium exist).**
+> Freshest review source is still `origin/security/weekly-review-2026-11-19` — **no 2026-11-27 / 2026-12-04 /
+> 2026-12-11 / 2026-12-18 / 2026-12-25 / 2027-01-01 weekly-review branch has been cut**, so there is no
+> un-reviewed code surface this cycle. Selected against the `open`/`in-progress` × critical/high/medium
+> threshold and **verified every candidate against the actual current `dev` tree** (HEAD `e108f64`), not the
+> bare tracker IDs. `dev` is byte-identical to the 2026-11-28 → 2026-12-26 verification points (no commits
+> have landed since `e108f64`, 2026-11-24). Result: **zero open/in-progress critical/high/medium
+> vulnerabilities remain on `dev`** — no fix PRs shipped. Every C/H/M row in the freshest source is `fixed`
+> or `obsolete`. Independently re-confirmed in live `dev` source this run:
+> - **Guard.mjs cluster (SEC-097…100) merged & effective:** SEC-097 (high) `inspectSegment` dispatches on
+>   `path.basename(cmd)` (`.claude/hooks/guard.mjs:334`, STRIP_PREFIXES basename strip at :327);
+>   SEC-100 (med) `into` present in the read-only write-keyword alternation (`guard.mjs:424`);
+>   SEC-098 (med) `--no-v…` prefix denial and SEC-099 (med) `core.hooksPath` / `--config-env` denials present.
+> - **SEC-094** (high) operator-slug pin + `_safe_slug` / `_SLUG_RE` present (`agents/CMS Connector - Website/scan.py:87,90,494`).
+> - **SEC-071** (high) `_SLUG_RE` slug validation (`scan.py:87`) + `json.dumps` emission present.
+> - **SEC-095** (med) content router carries `Depends(_public_read_limit)` (`backend/auth_service/routers/content.py:40`);
+>   **SEC-070** (med) booking public reads carry `_public_read_limit`.
+> - **SEC-096** (low, open) remains the only net-new open finding from the 2026-11-19 review — confirmed still
+>   present (`scan.py:393,404`, model-returned `destination_email` → `owner_notification_email` unvalidated).
+>   **Low** severity, operator- + `--provision`-gated, so **below this routine's C/H/M fix threshold**; left for a human / future run.
+> - **⚠ Needs a human (unchanged):** **SEC-039** (`needs-decision`, credentialed CORS reflects any `*.vercel.app`)
+>   is not auto-fixed by policy; the long-standing **tracker reconciliation** (this dev tracker header is still
+>   `2026-06-20` and lacks the `SEC-096` row + 11-19 review header that live on the unmerged `weekly-review-*`
+>   branches); and the status-note PRs for 2026-11-28 → 2026-12-26 plus the 2026-11-19 review PR (#98) are all
+>   **still open/unmerged**. Trust the per-row `file:line` + status, not the header count.
+> - **⚠ Process note (ESCALATED — now 6 consecutive weeks):** the upstream Friday automated review has not cut
+>   a branch for **six straight weeks** (11-27, 12-04, 12-11, 12-18, 12-25, 01-01), and `dev` has had **zero
+>   commits of any kind for six weeks** (frozen at `e108f64`, 2026-11-24). Benign if the review only branches
+>   on net-new findings and the codebase is simply quiet over the holidays, but six consecutive misses plus a
+>   fully frozen `dev` and a growing backlog of unmerged security PRs warrants a human confirming the Friday
+>   review job is still running/scheduled and triaging the open status/review PRs.
+
 > **Note 2026-08-26 — Feature removals.** The auto-fix pipeline (issues API + Slack S1/S1.5 +
 > Solver Agent + `solver-agent.yml`) and the lead scraper (`scraper/` + `admin_scrape_jobs`) were
 > deleted entirely. This obsoletes **SEC-005, SEC-006, SEC-008, SEC-017, SEC-036, SEC-037,
